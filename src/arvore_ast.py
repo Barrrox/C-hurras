@@ -13,19 +13,23 @@ class noAST:
                  tipo: str, 
                  valor: str | None = None,
                  filhos: list['noAST'] = None,
-                 linha: int = -1):
+                 linha: int = -1,
+                 tipo_dado: str | None = None):
         """Classe que guarda um nó da árvore
 
         Args:
             tipo (str): tipo do nó armazenado, Ex: Atribuição, Operação, Condicional, While, For...
             valor (str | None, optional): Se. Defaults to None.
-            filhos (list[&#39;noAST&#39;], optional): Lista dos filhos do no atual, se vazio é uma folha. Defaults to None.
+            filhos (list['noAST'], optional): Lista dos filhos do no atual, se vazio é uma folha. Defaults to None.
+            linha (int, optional): Linha no código-fonte. Defaults to -1.
+            tipo_dado (str | None, optional): Tipo semântico anotado pelo analisador semântico (ex: "vaca", "frango", "porco").
         """
 
         self.tipo = tipo
         self.valor = valor
         self.filhos = filhos if filhos is not None else []
         self.linha: int | None = linha
+        self.tipo_dado: str | None = tipo_dado
 
     def __repr__(self) -> str:
         if self.valor is not None and not self.filhos:
@@ -35,7 +39,8 @@ class noAST:
     def imprimir(self, nivel: int = 0) -> None:
         indent = "  " * nivel
         info_valor = f" ({self.valor})" if self.valor is not None else ""
-        print(f"{indent}{self.tipo}{info_valor}")
+        info_tipo = f" [{self.tipo_dado}]" if self.tipo_dado else ""
+        print(f"{indent}{self.tipo}{info_valor}{info_tipo}")
         for filho in self.filhos:
             filho.imprimir(nivel + 1)
 

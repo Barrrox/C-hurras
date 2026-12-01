@@ -1,5 +1,6 @@
 from analisador_lexico import Lexer
 from analisador_sintatico import ParserSLR
+from gerador_tac import GeradorTAC
 
 class Compilador(): # Classe compilador
 
@@ -8,10 +9,11 @@ class Compilador(): # Classe compilador
         """
         self.lexer = Lexer()
         self.parser = ParserSLR()
-        pass
+        # self.semantico = AnalisadorSemantico()
+        self.gerador_tac = GeradorTAC()
 
-    def compilar(self, codigo : str) -> None:
-        """Executa o pipeline completo de compilação: análise léxica seguida de análise sintática
+    def compilar(self, codigo : str) -> list[str] | None:
+        """Executa o pipeline completo de compilação: análise léxica, sintática e geração de TAC
 
         Args:
             codigo (str): Código-fonte da linguagem C-Hurras a ser compilado
@@ -41,23 +43,30 @@ class Compilador(): # Classe compilador
         #                  - "entrada"    : [id]
         #                  - "saida"      : [item1, item2, ...]
         # noAST.linha  : número da linha no código-fonte
-        noAST = self.parser.analisar_sintaxe(lista_tokens)
+        # noAST.tipo_dado : tipo semântico anotado (opcional, ex: "vaca", "frango", "porco")
+        arvore_ast = self.parser.analisar_sintaxe(lista_tokens)
 
-        if noAST is not None:
-            print("Compilação foi um sucesso!")
-            print("Churras no ponto!\n")
+        if arvore_ast is None:
+            return None
 
-            print("Árvore Sintática Abstrata gerada:")
-            noAST.imprimir()
+        print("Compilação foi um sucesso!")
+        print("Churras no ponto!\n")
 
-        # # Análise Semântica: recebe arvore_ast (noAST), valida escopos/tipos na TabelaDeSimbolos -> bool
+        print("Árvore Sintática Abstrata gerada:")
+        arvore_ast.imprimir()
+
+        # Análise Semântica: recebe arvore_ast (noAST), valida escopos/tipos na TabelaDeSimbolos -> bool
         # aceitou_semantica = self.semantico.analisar(arvore_ast)
         # if not aceitou_semantica:
-        #     return
+        #     return None
 
-        # # Geração de Código Intermediário (TAC): recebe arvore_ast validada -> list[str] (instruções 3 endereços)
-        # codigo_tac = self.gerador_tac.gerar(arvore_ast)
-        # self.gerador_tac.salvar(codigo_tac, "output/codigo_tac.txt")
+        # Geração de Código Intermediário (TAC): recebe arvore_ast validada -> list[str] (instruções 3 endereços)
+        codigo_tac = self.gerador_tac.gerar(arvore_ast)
+        self.gerador_tac.salvar(codigo_tac, "output/codigo_tac.txt")
+
+        print("\nCódigo de Três Endereços (TAC) gerado:")
+        self.gerador_tac.imprimir(codigo_tac)
+        return codigo_tac
 
 
 
