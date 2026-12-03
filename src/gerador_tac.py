@@ -14,7 +14,7 @@ _MAPA_TIPOS: dict[str, str] = {
 _LITERAIS_ESPECIAIS: dict[str, str] = {
     "ponto_certo": "1",
     "queimado": "0",
-    "servido": "'\\n'",
+    "servido": '" "',
 }
 
 _OPERADORES_RELACIONAIS = {"==", "!=", "<", ">", "<=", ">="}
@@ -138,17 +138,19 @@ class GeradorTAC:
 
     def _gerar_condicao_desvio(self, condicao: noAST, rotulo_falso: str) -> None:
         """Emite desvio condicional falso, preservando 'ifFalse x relop y goto L' quando aplicável."""
+        rotulo_verdadeiro = self._novo_rotulo()
         if (
             condicao.tipo == "operacao"
             and condicao.valor in _OPERADORES_RELACIONAIS
             and len(condicao.filhos) == 2
         ):
             op_esq, op_dir = self._gerar_operandos_binarios(condicao)
-            self._emitir(f"ifFalse {op_esq} {condicao.valor} {op_dir} goto {rotulo_falso}")
-            return
-
-        res_cond = self._gerar_expressao(condicao)
-        self._emitir(f"ifFalse {res_cond} goto {rotulo_falso}")
+            self._emitir(f"if {op_esq} {condicao.valor} {op_dir} goto {rotulo_verdadeiro}")
+        else:
+            res_cond = self._gerar_expressao(condicao)
+            self._emitir(f"if {res_cond} goto {rotulo_verdadeiro}")
+        self._emitir(f"goto {rotulo_falso}")
+        self._emitir(f"{rotulo_verdadeiro}:")
 
     def _gerar_if(self, no: noAST) -> None:
         condicao = no.filhos[0]
@@ -193,10 +195,13 @@ class GeradorTAC:
         limite = self._gerar_expressao(limite_exp)
 
         rotulo_inicio = self._novo_rotulo()
+        rotulo_corpo = self._novo_rotulo()
         rotulo_fim = self._novo_rotulo()
 
         self._emitir(f"{rotulo_inicio}:")
-        self._emitir(f"ifFalse {var_iter.valor} < {limite} goto {rotulo_fim}")
+        self._emitir(f"if {var_iter.valor} < {limite} goto {rotulo_corpo}")
+        self._emitir(f"goto {rotulo_fim}")
+        self._emitir(f"{rotulo_corpo}:")
         self._visitar(bloco)
         temp_inc = self._novo_temporario()
         self._emitir(f"{temp_inc} = {var_iter.valor} + 1")
@@ -206,20 +211,24 @@ class GeradorTAC:
 
     def _gerar_entrada(self, no: noAST) -> None:
         alvo = no.filhos[0]
-        self._emitir(f"param {alvo.valor}")
-        self._emitir("call espetar, 1")
+        self._emitir(f"read {alvo.valor}")
 
     def _gerar_saida(self, no: noAST) -> None:
         argumentos = [self._gerar_expressao(item) for item in no.filhos]
         for arg in argumentos:
-            self._emitir(f"param {arg}")
-        self._emitir(f"call servir, {len(argumentos)}")
+            self._emitir(f"print {arg}")
 
     def _gerar_expressao(self, no: noAST) -> str:
         if no.tipo in _LITERAIS_ESPECIAIS:
             return _LITERAIS_ESPECIAIS[no.tipo]
 
-        if no.tipo in {"id", "int", "char", "string"}:
+        if no.tipo == "char":
+            valor = str(no.valor)
+            if len(valor) >= 2 and valor.startswith("'") and valor.endswith("'"):
+                return f'"{valor[1:-1]}"'
+            return valor
+
+        if no.tipo in {"id", "int", "string"}:
             return str(no.valor)
 
         if no.tipo == "operacao":
