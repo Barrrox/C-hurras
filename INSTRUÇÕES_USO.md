@@ -4,30 +4,28 @@
 
 ## Instruções de uso do Compilador:
 
-Rode o comando ```python main.py <arquivo_codigo>```, em que arquivo_codigo é um arquivo de texto formatado em UTF-8. 
+Rode o comando `python main.py <arquivo_codigo>`, em que `arquivo_codigo` é um arquivo de texto formatado em UTF-8.
 
-A pasta `CodigosChurras` contém uma série de códigos corretos implementados na linguagem, incluindo um nomedo `TestaTudo.churras` que testa o analisador sintático em sua completude, altere o código em diferentes partes para induzir os erros específicos
+Exemplo:
 
-Em caso de uma leitura léxica bem-sucedida, a saída será mostrada no terminal como no exemplo a seguir:
-
-```terminal 
-python.exe .\main.py .\codigo_teste.txt
-token: vaca | categoria: tipo | linha: 1
-token: variavel1 | categoria: id | linha: 1
-token: ; | categoria: ; | linha: 1
-...
+```terminal
+python main.py CodigosChurras/TestaTudo.churras
 ```
 
-Em caso de falha, a saída será o primeiro erro léxico encontrado. Exemplo:
+A pasta `CodigosChurras` contém códigos implementados na linguagem, incluindo `TestaTudo.churras`, que exercita todas as primitivas definidas no C-hurras.
 
-```terminal ERRO: Operador AND é: && na linha 4```
+### Pipeline executado
 
-Exemplos de erros para testes:
+Ao executar `python main.py <arquivo_codigo>`, o compilador executa em sequência:
 
-1. Comentário mal aberto: --
-2. Caractere vazio: ''
-3. Caractere não fechado: 'a
-4. String vazia ou inválida: "" ou "\n" ou "\n
-5. AND incompleto: &
-6. OR incompleto: |
-7. Caracteres inválidos
+1. **Análise Léxica** (`src/analisador_lexico.py`): tokenização do código-fonte.
+2. **Análise Sintática SLR(1) e construção da AST** (`src/analisador_sintatico.py` e `src/arvore_ast.py`): validação sintática e geração da Árvore Sintática Abstrata.
+3. **Geração de Código Intermediário (TAC)** (`src/gerador_tac.py`): tradução da AST para Código de Três Endereços.
+
+### Saída esperada
+
+Em caso de compilação bem-sucedida:
+- A Árvore Sintática Abstrata (AST) e o Código de Três Endereços (TAC) são exibidos no terminal.
+- O código TAC gerado também é salvo automaticamente em `output/codigo_tac.txt` (compatível com a **Berti VM** para execução).
+
+Em caso de erro léxico ou sintático, a mensagem de erro com a respectiva linha é exibida no terminal e a geração de código é interrompida.

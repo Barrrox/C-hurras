@@ -17,7 +17,7 @@ def ler_arquivo(caminho_codigo):
 def main():
 
     if len(sys.argv) != 2:
-        print("ERRO: arquivo não informado, use o analisador como:\n\tpython analisador_lexico.py codigo.churras")
+        print("ERRO: arquivo não informado, use o compilador como:\n\tpython main.py codigo.churras")
         return
 
     # 1. le o arquivo de código e retorna como a string do código como foi lida
